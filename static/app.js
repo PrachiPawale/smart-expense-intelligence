@@ -13,7 +13,7 @@ const money = value =>
 
 let allExpenses = [];
 let dashboardSummary = {};
-let monthlyBudget = Number(localStorage.getItem("monthlyBudget")) || 20000;
+let monthlyBudget = 20000;
 
 // Local date (avoids UTC date issues)
 function getLocalDate() {
@@ -104,9 +104,12 @@ async function loadDashboard() {
         ]);
 
         allExpenses = expenses;
-        dashboardSummary = summary;
+            dashboardSummary = summary;
 
-        updateDashboard(summary);
+// Always synchronize budget with SQLite
+        monthlyBudget = Number(summary.monthly_budget) || 20000;
+
+updateDashboard(summary);
         updateCategoryAnalytics(summary);
         updateSmartInsights(summary);
 
@@ -681,16 +684,24 @@ async function changeBudget() {
 
     try {
 
-        await apiRequest("/api/budget", {
+        const result = await apiRequest("/api/budget", {
+
             method: "PUT",
+
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ amount: budget })
+
+            body: JSON.stringify({
+                amount: budget
+            })
+
         });
 
-        monthlyBudget = budget;
+        // Update frontend value
+        monthlyBudget = Number(result.monthly_budget);
 
+        // Refresh dashboard
         await loadDashboard();
 
         showMessage("Monthly budget updated successfully.");

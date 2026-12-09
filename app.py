@@ -3,10 +3,17 @@ import sqlite3
 from pathlib import Path
 from datetime import date, datetime, timedelta
 import calendar
+import os
 
 app = Flask(__name__)
 
-DB_PATH = Path(__file__).with_name("expenses.db")
+# Database configuration
+if os.environ.get("DB_PATH"):
+    DB_PATH = Path(os.environ["DB_PATH"])
+else:
+    DB_PATH = Path(__file__).with_name("expenses.db")
+
+DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 # ==========================================
@@ -798,8 +805,9 @@ def insights():
 # APPLICATION START
 # ==========================================
 
+# Initialize database whenever the application starts
+init_db()
+
+
 if __name__ == "__main__":
-
-    init_db()
-
     app.run(debug=True)
