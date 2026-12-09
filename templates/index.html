@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Smart Expense Intelligence</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <!-- HEADER -->
+    <header class="main-header">
+
+      <div>
+        <p class="eyebrow">PERSONAL FINANCE MANAGEMENT</p>
+
+        <h1>Smart Expense Intelligence</h1>
+
+        <p class="subtitle">
+          Track your money, understand spending habits
+          and make smarter financial decisions.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <span class="status-indicator">● Financial Dashboard</span>
+      </div>
+
+    </header>
+
+    <div class="header-actions">
+      <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false">
+        <span class="theme-icon icon-moon">🌙</span>
+        <span class="theme-icon icon-sun">☀️</span>
+        <span class="theme-label">Night mode</span>
+      </button>
+    </div>
+
+
+    <!-- MAIN METRICS -->
+    <section class="metrics">
+
+      <article class="metric">
+        <span>Spent This Month</span>
+        <strong id="monthTotal">₹0.00</strong>
+        <small>Your current monthly expenditure</small>
+      </article>
+
+      <article class="metric">
+        <span>Estimated Monthly Spend</span>
+        <strong id="prediction">₹0.00</strong>
+        <small>Projected expenditure</small>
+      </article>
+
+      <article class="metric">
+        <span>Average Daily Spending</span>
+        <strong id="averageDaily">₹0.00</strong>
+        <small>Average per day with recorded expenses</small>
+      </article>
+
+      <article class="metric">
+        <span>Total Transactions</span>
+        <strong id="totalTransactions">0</strong>
+        <small>All recorded transactions</small>
+      </article>
+
+    </section>
+
+
+    <!-- ADD EXPENSE -->
+    <section class="panel expense-panel">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">TRANSACTION MANAGEMENT</p>
+          <h2>Add New Expense</h2>
+        </div>
+
+        <span class="section-icon">＋</span>
+      </div>
+
+      <form id="expenseForm">
+
+        <div class="form-grid">
+
+          <label>
+            Description
+
+            <input id="description" type="text" placeholder="e.g. Personal shopping" maxlength="150" required>
+          </label>
+
+          <label>
+            Amount (₹)
+
+            <input id="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 450" required>
+          </label>
+
+          <label>
+            Expense Date
+
+            <input id="expenseDate" type="date" required>
+          </label>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button type="submit" id="addExpenseBtn">
+            + Add Expense
+          </button>
+
+          <p class="hint">
+            Expense categories are assigned automatically.
+          </p>
+
+        </div>
+
+      </form>
+
+      <p id="message" class="message"></p>
+
+    </section>
+
+
+    <!-- BUDGET AND TOP CATEGORY -->
+    <section class="grid">
+
+      <article class="panel budget-card">
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">FINANCIAL PLANNING</p>
+            <h2>Monthly Budget</h2>
+          </div>
+        </div>
+
+        <h2 id="monthlyBudget">₹20,000</h2>
+
+        <div class="budget-details">
+
+          <div>
+            <span>Amount Spent</span>
+            <strong id="budgetSpent">₹0.00</strong>
+          </div>
+
+          <div>
+            <span>Remaining</span>
+            <strong id="budgetRemaining">₹20,000</strong>
+          </div>
+
+        </div>
+
+        <div class="track budget-track">
+          <div id="budgetProgress" class="fill"></div>
+        </div>
+
+        <div class="budget-footer">
+
+          <span id="budgetPercentage">0%</span>
+
+          <span>Budget Used</span>
+
+        </div>
+
+        <p id="budgetStatus"></p>
+
+        <button type="button" class="secondary-btn" onclick="changeBudget()">
+          Adjust Budget
+        </button>
+
+      </article>
+
+
+      <article class="panel top-category-card">
+
+        <p class="eyebrow">SPENDING ANALYSIS</p>
+
+        <h2>Top Spending Category</h2>
+
+        <h1 id="topCategory">None</h1>
+
+        <strong id="topCategoryAmount">₹0.00</strong>
+
+        <p>Your highest expenditure category this month.</p>
+
+      </article>
+
+    </section>
+
+
+    <!-- ANALYTICS -->
+    <section class="grid analytics-grid">
+
+      <article class="panel">
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">EXPENSE DISTRIBUTION</p>
+            <h2>Spending by Category</h2>
+          </div>
+        </div>
+
+        <div id="categorySummary" class="category-list">
+          No expenses recorded this month.
+        </div>
+
+      </article>
+
+
+      <article class="panel">
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">INTELLIGENT ANALYSIS</p>
+            <h2>Smart Insights</h2>
+          </div>
+        </div>
+
+        <div id="smartInsights">
+          <p>Add expenses to receive spending insights.</p>
+        </div>
+
+      </article>
+
+    </section>
+
+
+    <!-- TRANSACTION HISTORY -->
+    <section class="panel transaction-panel">
+
+      <div class="section-heading">
+
+        <div>
+          <p class="eyebrow">TRANSACTION HISTORY</p>
+          <h2>All Expenses</h2>
+        </div>
+
+        <button type="button" class="secondary-btn" onclick="exportExpenses()">
+          ↓ Export CSV
+        </button>
+
+      </div>
+
+
+      <!-- SEARCH AND FILTERS -->
+      <div class="expense-filters">
+
+        <input type="search" id="expenseSearch" placeholder="Search description or category...">
+
+        <select id="categoryFilter">
+          <option value="">All Categories</option>
+        </select>
+
+        <select id="dateFilter">
+
+          <option value="">All Dates</option>
+          <option value="today">Today</option>
+          <option value="week">Last 7 Days</option>
+          <option value="month">This Month</option>
+
+        </select>
+
+        <select id="sortFilter">
+
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="highest">Highest Amount</option>
+          <option value="lowest">Lowest Amount</option>
+
+        </select>
+
+      </div>
+
+
+      <!-- CUSTOM DATE RANGE -->
+      <div class="date-filters">
+
+        <label>
+          From
+
+          <input type="date" id="dateFrom">
+        </label>
+
+        <label>
+          To
+
+          <input type="date" id="dateTo">
+        </label>
+
+        <button type="button" class="secondary-btn" onclick="resetFilters()">
+          Reset Filters
+        </button>
+
+      </div>
+
+
+      <!-- EXPENSE TABLE -->
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Action</th>
+            </tr>
+
+          </thead>
+
+          <tbody id="expenseRows">
+
+            <tr>
+              <td colspan="5">No expenses added yet.</td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+      <p>
+        Smart Expense Intelligence
+        <span>·</span>
+        Track Better. Spend Smarter.
+      </p>
+
+    </footer>
+
+  </main>
+
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+
+</body>
+
+</html>
